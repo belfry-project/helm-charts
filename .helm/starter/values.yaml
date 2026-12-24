@@ -5,22 +5,31 @@ AWX:
   spec:
     admin_user: admin
 
-  # configurations for external postgres instance
+  # configurations for an external postgres instance. The chart creates a
+  # secret from these values and links it to the AWX resource as
+  # postgres_configuration_secret. Unset is a placeholder: set host, dbName and
+  # password when you enable this. 5432 is the default port of PostgreSQL.
   postgres:
     enabled: false
     host: Unset
-    port: 5678
+    port: 5432
     dbName: Unset
     username: admin
     # for secret management, pass in the password independently of this file
     # at the command line, use --set AWX.postgres.password
     password: Unset
+    # one of disable, allow, prefer, require, verify-ca, verify-full
     sslmode: prefer
+    # unmanaged: an external database. managed: a database that the operator deploys
     type: unmanaged
 
+# create the RBAC resources (ClusterRole, ClusterRoleBinding, Role, RoleBinding)
+# of the operator. Set to false when you create them yourself
 rbac:
   create: true
 
+# overrides for the operator Deployment, see the README
 operator-controller: {}
 
+# overrides for the containers of the operator Deployment, see the README
 operator-controller-containers: {}

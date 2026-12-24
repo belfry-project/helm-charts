@@ -1,3 +1,3 @@
-# AWX Operator Helm Chart
+# Belfry Operator Helm Chart
 
-Documentation for the AWX Operator Helm chart.
+Documentation for the Belfry operator Helm chart.

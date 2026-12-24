@@ -1,1 +1,1 @@
-AWX Operator installed with Helm Chart version {{ .Chart.Version }}
+Belfry operator installed with Helm Chart version {{ .Chart.Version }}
