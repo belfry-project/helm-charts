@@ -4,6 +4,8 @@ This chart installs the [Belfry Operator](https://github.com/belfry-project/belf
 
 It is a continuation of the [AWX Operator Helm chart](https://github.com/ansible-community/awx-operator-helm) by the Ansible community. The chart keeps the operator's resources: a Belfry instance is still an `AWX` resource in the `awx.ansible.com` API group, configured under the `AWX` key of the values.
 
+**Coming from AWX 24.6.1? [Read what changes](https://belfry-project.github.io/docs/changes-since-awx/)**: what you gain, what works differently, what is missing, and what to do before you move.
+
 AWX and Ansible are trademarks of Red Hat, Inc. Belfry is not affiliated with or endorsed by Red Hat, Inc.
 
 ## Communication
