@@ -1,8 +1,19 @@
 name: Check chart generation
 
-
 on:
   pull_request:
+    # Documentation-only changes need no chart tests (the docs build runs in
+    # docs.yaml). No branch protection or ruleset requires these checks today;
+    # with required checks, use a path-filter job instead, because a workflow
+    # skipped by paths-ignore leaves a required check pending.
+    paths-ignore:
+      - 'docs/**'
+      - '*.md'
+
+# A new push to a pull request replaces its running check
+concurrency:
+  group: committed-chart-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
 
 jobs:
   check-chart-generation:
