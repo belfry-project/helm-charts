@@ -85,8 +85,8 @@ fi
 cat /tmp/reinstall.err
 grep -q "cannot be imported" /tmp/reinstall.err || fail "unexpected error"
 
-echo "== helm install --take-ownership adopts them, under another release name"
-helm install belfry2 "$chart" -n "$ns" -f "$values" --take-ownership
+echo "== helm install --take-ownership --force-conflicts adopts them, under another release name"
+helm install belfry2 "$chart" -n "$ns" -f "$values" --take-ownership --force-conflicts
 [ "$(kubectl -n "$ns" get awx demo -o jsonpath='{.metadata.uid}')" = "$uid" ] || fail "the AWX resource was recreated"
 [ "$(kubectl -n "$ns" get secret demo-secret-key -o jsonpath='{.data.secret_key}')" = "$key" ] || fail "the secret key changed"
 helm get manifest belfry2 -n "$ns" | grep -q '^kind: AWX$' || fail "the release does not own the AWX resource"

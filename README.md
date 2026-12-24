@@ -109,10 +109,10 @@ Or let Helm do it: set `keepOnUninstall: false`, run `helm upgrade` with it (Hel
 
 ### Installing again after an uninstall
 
-The kept objects still belong to the old release. A plain `helm install` of the same chart fails with `exists and cannot be imported into the current release`, because the operator replaces the `app.kubernetes.io/managed-by` label of the AWX resource, and because a release with another name does not own them. With Helm 4, adopt them with `--take-ownership`:
+The kept objects still belong to the old release. A plain `helm install` of the same chart fails with `exists and cannot be imported into the current release`, because the operator replaces the `app.kubernetes.io/managed-by` label of the AWX resource, and because a release with another name does not own them. With Helm 4, adopt them with `--take-ownership`, and `--force-conflicts` because the operator owns the `managed-by` label (server-side apply otherwise reports a conflict):
 
 ```bash
-helm install <release> belfry/belfry-operator -n <namespace> -f myvalues.yaml --take-ownership
+helm install <release> belfry/belfry-operator -n <namespace> -f myvalues.yaml --take-ownership --force-conflicts
 ```
 
 The AWX resource and the secrets are kept as they are (same UID, same secret key); the new release takes them over. The values must describe the same objects as before: the same `AWX.name` and the same secret names. With Helm 3 (before 3.17) or if you cannot use the flag, set the owner by hand before the install, for every kept object:

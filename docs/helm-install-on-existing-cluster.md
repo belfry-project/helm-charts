@@ -23,4 +23,4 @@ On `main`, `.helm/starter/Chart.yaml` stays at version `0.1.0` with appVersion `
 
 ## Uninstalling
 
-`helm uninstall` keeps the `AWX` resource and the secret key, database and admin password secrets that the chart renders (`keepOnUninstall: true`, the default), because without the secret key the credentials in the database are lost for good. See [Uninstalling](https://github.com/belfry-project/helm-charts/blob/main/README.md#uninstalling) for how to remove them on purpose and how to install the chart again over them (`helm install --take-ownership`).
+`helm uninstall` keeps the `AWX` resource and the secret key, database and admin password secrets that the chart renders (`keepOnUninstall: true`, the default), because without the secret key the credentials in the database are lost for good. See [Uninstalling](https://github.com/belfry-project/helm-charts/blob/main/README.md#uninstalling) for how to remove them on purpose and how to install the chart again over them (`helm install --take-ownership --force-conflicts`).
