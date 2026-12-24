@@ -9,10 +9,7 @@ metadata:
   labels:
     {{- . | toYaml | nindent 4 }}
   {{- end }}
-  {{- with .annotations }}
-  annotations:
-    {{- . | toYaml | nindent 4 }}
-  {{- end }}
+  {{- include "keep.annotations" (dict "root" $ "annotations" .annotations) | nindent 2 }}
 spec:
 {{- /* Provide custom persistent volumes configs if enabled */}}
 {{- include "spec.storageClassNames" $ }}

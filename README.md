@@ -83,6 +83,46 @@ Use `--force-conflicts` flag to resolve the conflict.
 kubectl apply --server-side --force-conflicts -k github.com/belfry-project/belfry-operator/config/crd?ref=<VERSION>
 ```
 
+## Uninstalling
+
+With `AWX.enabled: true` the chart renders the `AWX` resource and, depending on the values, the secrets for the secret key (`customSecrets.secretKey`), the database (`AWX.postgres`) and the admin password (`customSecrets.admin`). Without the secret key, every credential stored in the database can never be decrypted again, so by default (`keepOnUninstall: true`) these objects get the annotation `helm.sh/resource-policy: keep`: `helm uninstall` removes the operator and everything else the chart renders, but leaves them in the cluster. Helm also keeps them when they leave the values.
+
+After `helm uninstall` the instance keeps running, but nothing reconciles it any more until an operator is installed again.
+
+Secrets for TLS, certificate authorities, LDAP and pull credentials are not kept, because you can render them again from your values.
+
+### Removing the instance on purpose
+
+Delete the AWX resource (Kubernetes then garbage-collects the objects the operator created for it), then the secrets the chart kept, then the release:
+
+```bash
+kubectl -n <namespace> delete awx <name>
+kubectl -n <namespace> delete secret <name>-secret-key <name>-postgres-configuration <name>-admin-password
+helm uninstall <release> -n <namespace>
+```
+
+(The names are the defaults. Use the names from your values if you set `secretName` or `AWX.spec.*_secret`. Persistent volume claims of the instance, including the one of a managed database, are not deleted by the operator on every storage class: check `kubectl -n <namespace> get pvc`.)
+
+Or let Helm do it: set `keepOnUninstall: false`, run `helm upgrade` with it (Helm reads the policy from the last release, so the upgrade has to come first) and then `helm uninstall`. That deletes the AWX resource and the secrets as well, including the secret key: keep a copy of the secret key and the database if you may need the data again.
+
+### Installing again after an uninstall
+
+The kept objects still belong to the old release. A plain `helm install` of the same chart fails with `exists and cannot be imported into the current release`, because the operator replaces the `app.kubernetes.io/managed-by` label of the AWX resource, and because a release with another name does not own them. With Helm 4, adopt them with `--take-ownership`:
+
+```bash
+helm install <release> belfry/belfry-operator -n <namespace> -f myvalues.yaml --take-ownership
+```
+
+The AWX resource and the secrets are kept as they are (same UID, same secret key); the new release takes them over. The values must describe the same objects as before: the same `AWX.name` and the same secret names. With Helm 3 (before 3.17) or if you cannot use the flag, set the owner by hand before the install, for every kept object:
+
+```bash
+kubectl -n <namespace> label --overwrite <kind>/<name> app.kubernetes.io/managed-by=Helm
+kubectl -n <namespace> annotate --overwrite <kind>/<name> \
+  meta.helm.sh/release-name=<release> meta.helm.sh/release-namespace=<namespace>
+```
+
+The operator can set the label on the AWX resource back before you install; if the install fails again, repeat both commands right before it. Do not delete the kept AWX resource to get around this: that is what the policy protects from.
+
 ## Releases
 
 A chart is published for every Belfry release. When a GitHub release `X.Y.Z` (or a pre-release `X.Y.Z-rc.N`) is published in this repository, after belfry-operator was released with the same tag, the [Release workflow](.github/workflows/release.yml):
@@ -207,6 +247,7 @@ operator-controller:
 
 | Value | Description | Default |
 |---|---|---|
+| `keepOnUninstall` | Keep the AWX resource and the secret key, database and admin password secrets of this chart on `helm uninstall` and when they leave the values, see [Uninstalling](#uninstalling) | `true` |
 | `AWX.enabled` | Enable this AWX resource configuration | `false` |
 | `AWX.name` | The name of the AWX resource and default prefix for other resources | `"awx"` |
 | `AWX.annotations` | add annotations to the AWX resource | `{}` |

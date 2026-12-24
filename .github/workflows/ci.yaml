@@ -90,3 +90,34 @@ jobs:
           helm upgrade --wait --timeout 10m awx-operator ./charts/belfry-operator --namespace awx
           kubectl -n awx get deployments -o wide
           kubectl -n awx rollout status deployment/awx-operator-controller-manager --timeout=5m
+
+  # helm uninstall keeps the AWX resource and the secrets that cannot be
+  # recreated, and a reinstall can adopt them (keepOnUninstall)
+  keep-on-uninstall:
+    runs-on: ubuntu-latest
+    name: keep on uninstall
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+
+      # helm install --take-ownership needs helm 4
+      - name: Install helm
+        run: |
+          version="$(sed -n 's/^HELM_VERSION ?= //p' Makefile)"
+          curl -sSfL "https://get.helm.sh/helm-$version-linux-amd64.tar.gz" | tar xzf - linux-amd64/helm
+          sudo install linux-amd64/helm /usr/local/bin/helm
+          helm version
+
+      - name: Check which objects the chart keeps
+        run: |
+          pip install pyyaml
+          python tests/render_keep_policy.py
+
+      - name: Create k8s Kind Cluster
+        uses: helm/kind-action@v1.15.2
+
+      - name: Uninstall and reinstall
+        run: tests/uninstall_keeps.sh

@@ -1,3 +1,12 @@
+# Keep the AWX resource and the secrets that cannot be recreated (the secret key,
+# the database configuration and the admin password secrets that this chart
+# renders) when the release is uninstalled, or when they leave the values: the
+# objects get the helm.sh/resource-policy: keep annotation. Without the secret
+# key, every credential stored in the database is lost for good, so only set
+# this to false when you want helm uninstall to delete them. See the README on
+# how to remove them on purpose and how a reinstall adopts them.
+keepOnUninstall: true
+
 AWX:
   # enable use of awx-deploy template
   enabled: false
