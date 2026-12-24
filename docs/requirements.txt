@@ -35,7 +35,7 @@ cssselect2==0.10.1
     # via cairosvg
 defusedxml==0.7.1
     # via cairosvg
-dnspython==2.9.1
+dnspython==2.9.2
     # via linkchecker
 ghp-import==2.1.0
     # via
