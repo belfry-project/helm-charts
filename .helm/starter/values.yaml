@@ -7,6 +7,13 @@
 # how to remove them on purpose and how a reinstall adopts them.
 keepOnUninstall: true
 
+# Argo CD renders the chart with helm template and has no Helm release. It maps
+# helm.sh/resource-policy: keep to Delete=false (the object stays when the
+# Application is deleted) but still prunes the object when it leaves the
+# manifests. With this set, the same objects also get
+# argocd.argoproj.io/sync-options: Prune=false,Delete=false. Other tools ignore it.
+protectInArgoCD: true
+
 AWX:
   # enable use of awx-deploy template
   enabled: false
