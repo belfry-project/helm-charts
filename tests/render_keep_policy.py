@@ -116,8 +116,21 @@ check(
     "the other secrets are rendered",
 )
 
+ARGO = "argocd.argoproj.io/sync-options"
+argo = {
+    k for k, o in objs.items() if annotations(o).get(ARGO) == "Prune=false,Delete=false"
+}
+check(argo == MUST_KEEP, "the same objects get the Argo CD sync options by default")
+objs_off = render(VALUES, "--set", "protectInArgoCD=false")
+check(
+    all(ARGO not in annotations(o) for o in objs_off.values()),
+    "protectInArgoCD=false renders no sync options",
+)
+
 # keepOnUninstall: false removes the policy and nothing else
-objs = render(VALUES, "--set", "keepOnUninstall=false")
+objs = render(
+    VALUES, "--set", "keepOnUninstall=false", "--set", "protectInArgoCD=false"
+)
 check(
     all(KEEP not in annotations(o) for o in objs.values()),
     "keepOnUninstall=false renders no resource policy",

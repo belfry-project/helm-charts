@@ -89,6 +89,8 @@ With `AWX.enabled: true` the chart renders the `AWX` resource and, depending on 
 
 After `helm uninstall` the instance keeps running, but nothing reconciles it any more until an operator is installed again.
 
+Argo CD renders the chart with `helm template` and has no Helm release. It treats `helm.sh/resource-policy: keep` like `Delete=false` (the objects stay when the Application is deleted; per the Argo CD sync options documentation), but it still prunes them when they leave the manifests. So with `protectInArgoCD: true` (the default) the same objects also get `argocd.argoproj.io/sync-options: Prune=false,Delete=false`. Set it to `false` if you want Argo CD to prune them.
+
 Secrets for TLS, certificate authorities, LDAP and pull credentials are not kept, because you can render them again from your values.
 
 ### Removing the instance on purpose
@@ -248,6 +250,7 @@ operator-controller:
 | Value | Description | Default |
 |---|---|---|
 | `keepOnUninstall` | Keep the AWX resource and the secret key, database and admin password secrets of this chart on `helm uninstall` and when they leave the values, see [Uninstalling](#uninstalling) | `true` |
+| `protectInArgoCD` | Add the Argo CD sync options `Prune=false,Delete=false` to the same objects | `true` |
 | `AWX.enabled` | Enable this AWX resource configuration | `false` |
 | `AWX.name` | The name of the AWX resource and default prefix for other resources | `"awx"` |
 | `AWX.annotations` | add annotations to the AWX resource | `{}` |

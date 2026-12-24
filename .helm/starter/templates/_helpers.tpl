@@ -23,6 +23,9 @@ Takes the root context, or a dict with "root" and the object's own "annotations"
 {{- if $root.Values.keepOnUninstall -}}
 {{- $_ := set $annotations "helm.sh/resource-policy" "keep" -}}
 {{- end -}}
+{{- if $root.Values.protectInArgoCD -}}
+{{- $_ := set $annotations "argocd.argoproj.io/sync-options" "Prune=false,Delete=false" -}}
+{{- end -}}
 {{- with $annotations -}}
 annotations:
   {{- toYaml . | nindent 2 }}
