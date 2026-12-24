@@ -138,7 +138,7 @@ helm-chart: helm-chart-generate
 .PHONY: helm-chart-generate
 helm-chart-generate: kustomize helm kubectl-slice yq charts
 
-	@echo "== Clone the AWX Operator repository =="
+	@echo "== Clone the belfry-operator repository =="
 	$(PYTHON) clone-awx-operator.py $(if $(OPERATOR_REF),--branch $(OPERATOR_REF))
 
 	@echo "== KUSTOMIZE: Set image and chart label =="
@@ -206,6 +206,6 @@ helm-chart-generate: kustomize helm kubectl-slice yq charts
 	rm -rf charts/$(CHART_NAME)/raw-files
 
 	# create and populate NOTES.txt
-	@echo "AWX Operator installed with Helm Chart version {{ .Chart.Version }}" > charts/$(CHART_NAME)/templates/NOTES.txt
+	@echo "Belfry operator installed with Helm Chart version {{ .Chart.Version }}" > charts/$(CHART_NAME)/templates/NOTES.txt
 
 	@echo "Helm chart successfully configured for $(CHART_NAME)"

@@ -1,6 +1,6 @@
 # Helm Install on existing cluster
 
-For those that wish to use [Helm](https://helm.sh/) to install the awx-operator to an existing K8s cluster:
+For those that wish to use [Helm](https://helm.sh/) to install the Belfry operator on an existing K8s cluster:
 
 The helm chart is generated from the `helm-chart` Makefile section using the starter files in `.helm/starter`. Consult [the documentation](https://github.com/belfry-project/helm-charts/blob/main/README.md) on how to customize the AWX resource with your own values.
 

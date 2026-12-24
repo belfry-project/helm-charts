@@ -1,6 +1,6 @@
 #!/usr/bin/env python
 """
-Clone relevant portions of the AWX Operator from ansible/awx-operator into the current
+Clone relevant portions of belfry-operator (belfry-project/belfry-operator) into the current
 source tree to facilitate building the Helm chart.
 """
 
@@ -47,21 +47,21 @@ def parse_args(args: list[str] | None = None) -> Args:
     parser.add_argument(
         "-b",
         "--branch",
-        help="Set the branch of awx-operator to clone."
+        help="Set the branch or tag of belfry-operator to clone."
         " Defaults to configured appVersion",
         default=get_app_version(),
     )
     parser.add_argument(
         "--no-branch",
         help="Checkout the default git branch of --remote."
-        " This is useful when cloning a local awx-operator fork",
+        " This is useful when cloning a local belfry-operator fork",
         dest="branch",
         action="store_const",
         const=None,
     )
     parser.add_argument(
         "--repo",
-        help="awx-operator repository to check out. Default: %(default)s",
+        help="belfry-operator repository to check out. Default: %(default)s",
         default=DEFAULT_AWX_OPERATOR_REPO,
     )
     return Args(**vars(parser.parse_args(args)))

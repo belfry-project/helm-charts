@@ -1,8 +1,7 @@
 ---
-site_name: AWX Operator Helm Chart
-site_url: https://awx-operator.readthedocs.io/
-repo_url: https://github.com/ansible-community/awx-operator-helm
-edit_uri: blob/devel/docs/
+site_name: Belfry Operator Helm Chart
+repo_url: https://github.com/belfry-project/helm-charts
+edit_uri: blob/main/docs/
 docs_dir: docs
 strict: true
 use_directory_urls: false

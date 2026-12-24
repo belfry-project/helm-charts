@@ -25,7 +25,7 @@ Report security vulnerabilities privately, as described in the [security policy]
 
 To configure your Belfry instance using this chart, create your own `yaml` values file. The name is up to personal preference since it will explicitly be passed into the helm chart. Helm will merge whatever values you specify in your file with the default `values.yaml`, overriding any settings you've changed while allowing you to fall back on defaults. Because of this functionality, `values.yaml` should not be edited directly.
 
-In your values config, enable `AWX.enabled` and add `AWX.spec` values based on the operator's [documentation](https://github.com/belfry-project/belfry-operator/blob/main/README.md). Consult the docs below for additional functionality.
+In your values config, enable `AWX.enabled` and add `AWX.spec` values from the [operator documentation](https://belfry-project.github.io/docs/operator/). For production, read [Planning a production install](https://belfry-project.github.io/docs/operator/installation/production-planning.html) there first. Consult the docs below for additional functionality.
 
 ### Installing
 
@@ -52,10 +52,10 @@ To update an existing installation, use `helm upgrade` instead of `install`. The
 
 There is no support at this time for upgrading or deleting CRDs using Helm.  See [helm documentation](https://helm.sh/docs/chart_best_practices/custom_resource_definitions/#some-caveats-and-explanations) for additional detail.
 
-When upgrading to releases with CRD changes use the following command to update the CRDs
+When upgrading to releases with CRD changes use the following command to update the CRDs. `<VERSION>` is the release tag of the chart (and operator) you upgrade to, for example `1.3.1`:
 
 ```bash
-kubectl apply --server-side -k github.com/ansible/awx-operator/config/crd?ref=<VERSION>
+kubectl apply --server-side -k github.com/belfry-project/belfry-operator/config/crd?ref=<VERSION>
 ```
 
 If running above command results in an error like below:
@@ -78,7 +78,7 @@ See https://kubernetes.io/docs/reference/using-api/server-side-apply/#conflicts
 Use `--force-conflicts` flag to resolve the conflict.
 
 ```bash
-kubectl apply --server-side --force-conflicts -k github.com/ansible/awx-operator/config/crd?ref=<VERSION>
+kubectl apply --server-side --force-conflicts -k github.com/belfry-project/belfry-operator/config/crd?ref=<VERSION>
 ```
 
 ## Releases
@@ -97,7 +97,7 @@ The chart version is the Belfry release version. On `main`, `.helm/starter/Chart
 
 ## Custom Resource Configuration
 
-The goal of adding helm configurations is to abstract out and simplify the creation of multi-resource configs. The `AWX.spec` field maps directly to the spec configs of the `AWX` resource that the operator provides, which are detailed in the [main README](https://github.com/ansible/awx-operator/blob/devel/README.md). Other sub-config can be added with the goal of simplifying more involved setups that require additional resources to be specified.
+The goal of adding helm configurations is to abstract out and simplify the creation of multi-resource configs. The `AWX.spec` field maps directly to the spec configs of the `AWX` resource that the operator provides, which are detailed in the [operator documentation](https://belfry-project.github.io/docs/operator/user-guide/spec-reference.html). Other sub-config can be added with the goal of simplifying more involved setups that require additional resources to be specified.
 
 These sub-headers aim to be a more intuitive entrypoint into customizing your deployment, and are easier to manage in the long-term. By design, the helm templates will defer to the manually defined specs to avoid configuration conflicts. For example, if `AWX.spec.postgres_configuration_secret` is being used, the `AWX.postgres` settings will not be applied, even if enabled.
 
@@ -105,7 +105,9 @@ Configuring this field is optional, and additional `AWX` resources can be applie
 
 For details on configuration options, see the [AWX values section](#awx) below.
 
-> The helm chart is not responsible for implementing any of the functionality configured in the `AWX` resource. If you are seeing an issue where the `AWX` resource spec is not behaving as expected, raise an issue within the [awx-operator](https://github.com/ansible/awx-operator) repo.
+When `AWX.spec` has no `security_context_settings`, the chart sets this pod-level security context for the web and task pods: `runAsUser: 0`, `runAsGroup: 0`, `fsGroup: 0` and `fsGroupChangePolicy: OnRootMismatch`. To use a different one, set `AWX.spec.security_context_settings` (the sample below shows one). The operator documentation explains [which fields it accepts](https://belfry-project.github.io/docs/operator/user-guide/advanced-configuration/security-context.html).
+
+> The helm chart is not responsible for implementing any of the functionality configured in the `AWX` resource. If you are seeing an issue where the `AWX` resource spec is not behaving as expected, raise an issue in the [belfry-operator](https://github.com/belfry-project/belfry-operator/issues) repository.
 
 ## Values Summary
 
@@ -162,9 +164,6 @@ AWX:
       runAsUser: 1001
       seccompProfile:
         type: RuntimeDefault
-      allowPrivilegeEscalation: false
-      capabilities:
-        drop: [ "ALL" ]
 
 operator-controller-containers:
   # entries are merged into the operator controller deployment spec for
@@ -211,10 +210,25 @@ operator-controller:
 | `AWX.annotations` | add annotations to the AWX resource | `{}` |
 | `AWX.labels` | add labels to the AWX resource | `{}` |
 | `AWX.spec` | specs to directly configure the AWX resource | `{}` |
-| `AWX.postgres` | configurations for the external postgres secret | - |
+| `AWX.postgres` | configurations for the external postgres secret | see below |
 
 
-The `AWX.postgres` section simplifies the creation of the external postgres secret. If enabled, the configs provided will automatically be placed in a `postgres-config` secret and linked to the `AWX` resource. For proper secret management, the `AWX.postgres.password` value, and any other sensitive values, can be passed in at the command line rather than specified in code. Use the `--set` argument with `helm install`. Supplying the password this way is not recommended for public-facing workloads, but may be helpful for initial PoC.
+The `AWX.postgres` section simplifies the creation of the external postgres secret. If enabled, the configs provided will automatically be placed in a secret named `<AWX.name>-postgres-configuration` (or `AWX.postgres.secretName`) and linked to the `AWX` resource as `postgres_configuration_secret`.
+
+| Value | Description | Default |
+|---|---|---|
+| `AWX.postgres.enabled` | Create the secret | `false` |
+| `AWX.postgres.host` | Host name of the server | `Unset` |
+| `AWX.postgres.port` | Port of the server | `5432` |
+| `AWX.postgres.dbName` | Name of the database | `Unset` |
+| `AWX.postgres.username` | User to connect as | `admin` |
+| `AWX.postgres.password` | Password of the user | `Unset` |
+| `AWX.postgres.sslmode` | `sslmode` of the connection | `prefer` |
+| `AWX.postgres.target_session_attrs` | `target_session_attrs` of the connection | `any` |
+| `AWX.postgres.type` | `unmanaged` for an external database, `managed` for a database that the operator deploys | `unmanaged` |
+| `AWX.postgres.secretName` | Name of the secret | `<AWX.name>-postgres-configuration` |
+
+`Unset` is a placeholder: set `host`, `dbName` and `password` when you enable this section. See [Database configuration](https://belfry-project.github.io/docs/operator/user-guide/database-configuration.html#external-postgresql-service) in the operator documentation for what the secret holds. For proper secret management, the `AWX.postgres.password` value, and any other sensitive values, can be passed in at the command line rather than specified in code. Use the `--set` argument with `helm install`. Supplying the password this way is not recommended for public-facing workloads, but may be helpful for initial PoC.
 
 ### extraDeploy
 
@@ -289,8 +303,6 @@ extraDeploy:
 | `customSecrets.secretKey` | Configurations for the secret that contains the symmetric key for encryption | - |
 | `customSecrets.ingressTls` | Configurations for the secret that contains the TLS information when `ingress_type=ingress` | - |
 | `customSecrets.routeTls` |  Configurations for the secret that contains the TLS information when `ingress_type=route` (`route_tls_secret`) | - |
-| `customSecrets.ldapCacert` | Configurations for the secret that contains the LDAP Certificate Authority | - |
-| `customSecrets.ldap` | Configurations for the secret that contains the LDAP BIND DN password | - |
 | `customSecrets.bundleCacert` | Configurations for the secret that contains the Certificate Authority | - |
 | `customSecrets.eePullCredentials` | Configurations for the secret that contains the pull credentials for registered ees can be found | - |
 | `customSecrets.cpPullCredentials` | Configurations for the secret that contains the image pull credentials for app and database containers | - |
@@ -303,7 +315,7 @@ Below the addition variables to customize the secret configuration.
 |---|---|---|
 | `customSecrets.admin.enabled` | If `true`, secret will be created | `false` |
 | `customSecrets.admin.password` | Admin user password | - |
-| `customSecrets.admin.secretName` | Name of secret for `admin_password_secret` | `<resourcename>-admin-password>` |
+| `customSecrets.admin.secretName` | Name of secret for `admin_password_secret` | `<resourcename>-admin-password` |
 
 #### Secret Key secret configuration
 
@@ -333,22 +345,6 @@ Below the addition variables to customize the secret configuration.
 | `customSecrets.routeTls.certificate` | Certificate to use for TLS/SSL | - |
 | `customSecrets.routeTls.secretName` | Name of secret for `route_tls_secret` | `<resourcename>-route-tls` |
 
-#### LDAP Certificate Authority secret configuration
-
-| Value | Description | Default |
-|---|---|---|
-| `customSecrets.ldapCacert.enabled` | If `true`, secret will be created | `false` |
-| `customSecrets.ldapCacert.crt` | Bundle of CA Root Certificates | - |
-| `customSecrets.ldapCacert.secretName` | Name of secret for `ldap_cacert_secret` | `<resourcename>-custom-certs` |
-
-#### LDAP BIND DN Password secret configuration
-
-| Value | Description | Default |
-|---|---|---|
-| `customSecrets.ldap.enabled` | If `true`, secret will be created | `false` |
-| `customSecrets.ldap.password` | LDAP BIND DN password | - |
-| `customSecrets.ldap.secretName` | Name of secret for `ldap_password_secret` | `<resourcename>-ldap-password` |
-
 #### Certificate Authority secret configuration
 
 | Value | Description | Default |
@@ -377,7 +373,9 @@ Below the addition variables to customize the secret configuration.
 | `customSecrets.cpPullCredentials.dockerconfig[].registry` | Server location for Docker registry | `https://index.docker.io/v1/` |
 | `customSecrets.cpPullCredentials.dockerconfig[].username` | Username to connect as | - |
 | `customSecrets.cpPullCredentials.dockerconfig[].password` | Password to connect with | - |
-| `customSecrets.cpPullCredentials.secretName` |  Name of secret for `image_pull_secrets`| `<resoucename>-cp-pull-credentials` |
+| `customSecrets.cpPullCredentials.secretName` |  Name of secret for `image_pull_secrets`| `<resourcename>-cp-pull-credentials` |
+
+The values `customSecrets.ldapCacert` and `customSecrets.ldap` still exist in the chart, but do not use them: Belfry has no LDAP login.
 
 The `customSecrets` section simplifies the creation of our custom secrets used during AWX deployment. Supplying the passwords this way is not recommended for public-facing workloads, but may be helpful for initial PoC.
 
@@ -414,12 +412,6 @@ customSecrets:
     enabled: false
     key: <contentoftheprivatekey>
     certificate: <contentofthepublickey>
-  ldapCacert:
-    enabled: false
-    crt: <contentofmybundlecacrt>
-  ldap:
-    enabled: true
-    password: yourldapdnpassword
   bundleCacert:
     enabled: false
     crt: <contentofmybundlecacrt>
@@ -459,16 +451,16 @@ customSecrets:
 | `customVolumes.projects.hostPath` | Directory location on host | - |
 | `customVolumes.projects.size` |  Size of the volume | `8Gi` |
 | `customVolumes.projects.accessModes` | Volume access mode | `ReadWriteOnce` |
-| `customVolumes.postgres.storageClassName` | PersistentVolume storage class name | `<resourcename>-projects-volume` |
+| `customVolumes.projects.storageClassName` | PersistentVolume storage class name | `<resourcename>-projects-volume` |
 
 The `customVolumes` section simplifies the creation of Persistent Volumes used when you want to store your databases and projects files on the cluster's Node. Since their backends are `hostPath`, the size specified are just like a label and there is no actual capacity limitation.
 
 You have to prepare directories for these volumes. For example:
 
 ```bash
-sudo mkdir -p /data/postgres-13
+sudo mkdir -p /data/postgres-18
 sudo mkdir -p /data/projects
-sudo chmod 755 /data/postgres-13
+sudo chmod 755 /data/postgres-18
 sudo chown 1000:0 /data/projects
 ```
 
@@ -487,7 +479,7 @@ AWX:
 customVolumes:
   postgres:
     enabled: true
-    hostPath: /data/postgres-13
+    hostPath: /data/postgres-18
   projects:
     enabled: true
     hostPath: /data/projects
@@ -497,7 +489,7 @@ customVolumes:
 ### RBAC resources
 
 This chart creates the required RBAC resources (ClusterRole, ClusterRoleBinding,
-Role, RoleBinding) for the AWX operator to work.
+Role, RoleBinding) for the Belfry operator to work.
 
 In case you are missing the necessary permissions to create those resources
 yourself, you can disable their creation using the following settings:
@@ -528,7 +520,7 @@ make helm-chart-generate
 
 This clones belfry-operator (the `appVersion` from `.helm/starter/Chart.yaml`, so `main`; another branch or tag with `OPERATOR_REF=<ref>`) with `clone-awx-operator.py`, renders its kustomize manifests with the operator image `ghcr.io/belfry-project/belfry-operator:<appVersion>`, slices them into templates and CRDs, and adds the files from `.helm/starter`. kustomize, helm, yq and kubectl-slice are downloaded into `bin/` if they are not installed.
 
-Change the chart in `.helm/starter` (or the Makefile), regenerate it and commit both. On pull requests, CI checks that the committed chart matches `make helm-chart-generate`, runs `helm lint` and kubeval, installs the chart into a kind cluster, and tests a `helm upgrade` from awx-operator-helm 2.19.1. To try it locally:
+The CRDs, the RBAC and the operator Deployment in the chart come from belfry-operator (the directories `config`, `roles`, `playbooks` and `vendor`); the other files come from `.helm/starter`. Never edit `charts/belfry-operator` by hand: change `.helm/starter`, the Makefile, or belfry-operator itself, regenerate the chart and commit both. On pull requests, CI checks that the committed chart matches `make helm-chart-generate`, runs `helm lint` and kubeval, installs the chart into a kind cluster, and tests a `helm upgrade` from awx-operator-helm 2.19.1. To try it locally:
 
 ```bash
 helm lint charts/belfry-operator
