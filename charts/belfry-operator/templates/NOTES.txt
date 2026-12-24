@@ -1,1 +1,15 @@
-Belfry operator installed with Helm Chart version {{ .Chart.Version }}
+Belfry Operator installed with Helm Chart version {{ .Chart.Version }}
+{{- if .Values.AWX.enabled }}
+
+The AWX resource "{{ .Values.AWX.name }}" is part of this release.
+{{- if .Values.keepOnUninstall }}
+`helm uninstall {{ .Release.Name }}` keeps it, and the secrets this chart renders
+for the secret key, the database and the admin password (keepOnUninstall: true).
+The operator, its RBAC and the other secrets are deleted. To remove the instance
+on purpose, see "Uninstalling" in the chart README.
+{{- else }}
+keepOnUninstall is false: `helm uninstall {{ .Release.Name }}` deletes the AWX resource and
+the secrets this chart renders, including the secret key. Without the secret
+key, the credentials stored in the database cannot be decrypted any more.
+{{- end }}
+{{- end }}

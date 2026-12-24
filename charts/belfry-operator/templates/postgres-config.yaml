@@ -4,6 +4,7 @@ kind: Secret
 metadata:
   name: {{ include "postgres.secretName" . }}
   namespace: {{ $.Release.Namespace }}
+  {{- include "keep.annotations" $ | nindent 2 }}
 {{- with $.Values.AWX.postgres }}
 stringData:
   host: {{ .host }}

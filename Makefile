@@ -205,7 +205,6 @@ helm-chart-generate: kustomize helm kubectl-slice yq charts
 	# remove the raw-files folder
 	rm -rf charts/$(CHART_NAME)/raw-files
 
-	# create and populate NOTES.txt
-	@echo "Belfry operator installed with Helm Chart version {{ .Chart.Version }}" > charts/$(CHART_NAME)/templates/NOTES.txt
+	# NOTES.txt comes from the starter
 
 	@echo "Helm chart successfully configured for $(CHART_NAME)"
