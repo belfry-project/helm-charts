@@ -24,11 +24,11 @@ jobs:
     runs-on: ubuntu-latest
     name: helm
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
 
-      - uses: actions/setup-python@v7
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.12"
 
@@ -39,7 +39,7 @@ jobs:
         run: python ./clone-awx-operator.py
 
       - name: Create k8s Kind Cluster
-        uses: helm/kind-action@v1.15.2
+        uses: helm/kind-action@ea822c7bf1874f08e5a491df991c228edffc3376 # v1.15.2
 
       - name: Build and lint helm chart
         run: |
@@ -69,10 +69,10 @@ jobs:
     runs-on: ubuntu-latest
     name: helm upgrade from awx-operator-helm 2.19.1
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Create k8s Kind Cluster
-        uses: helm/kind-action@v1.15.1
+        uses: helm/kind-action@1544676c07bb3570fcb70166beaa07c4528fd4aa # v1.15.1
 
       # Without --wait: its kube-rbac-proxy image (gcr.io/kubebuilder) no
       # longer exists, so the old Deployment never becomes ready. The upgrade
@@ -97,9 +97,9 @@ jobs:
     runs-on: ubuntu-latest
     name: keep on uninstall
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
-      - uses: actions/setup-python@v7
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.12"
 
@@ -117,7 +117,7 @@ jobs:
           python tests/render_keep_policy.py
 
       - name: Create k8s Kind Cluster
-        uses: helm/kind-action@v1.15.2
+        uses: helm/kind-action@ea822c7bf1874f08e5a491df991c228edffc3376 # v1.15.2
 
       - name: Uninstall and reinstall
         run: tests/uninstall_keeps.sh

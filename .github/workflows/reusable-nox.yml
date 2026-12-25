@@ -16,9 +16,9 @@ jobs:
         name: "Run nox ${{ matrix.session }} session"
         steps:
         - name: Check out repo
-          uses: actions/checkout@v7
+          uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         - name: Setup nox
-          uses: wntrblm/nox@2026.10.20
+          uses: wntrblm/nox@afa3983bbac3143bab5c8406244327581f76a3d7 # 2026.10.20
           with:
               python-versions: "${{ matrix.python-versions }}"
         - name: "Run nox -s ${{ matrix.session }}"
