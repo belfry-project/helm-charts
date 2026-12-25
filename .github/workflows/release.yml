@@ -174,6 +174,8 @@ jobs:
         with:
           name: chart
           path: .cr-release-packages/*.tgz
+          include-hidden-files: true  # the directory starts with a dot
+          if-no-files-found: error
           overwrite: true  # a rerun of the failed job replaces the earlier upload
 
       - name: Attach the chart to the GitHub release
