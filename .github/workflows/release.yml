@@ -110,7 +110,7 @@ jobs:
             echo "dry_run=${dry_run}"
           } | tee -a "$GITHUB_OUTPUT"
 
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: ${{ steps.version.outputs.dry_run == 'true' && github.sha || format('refs/tags/{0}', steps.version.outputs.version) }}
           fetch-depth: 0
@@ -125,7 +125,7 @@ jobs:
           fi
           echo "Found ${IMAGE}"
 
-      - uses: actions/setup-python@v7
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.12"
 
@@ -149,7 +149,7 @@ jobs:
           ls -l .cr-release-packages
 
       - name: Create kind cluster
-        uses: helm/kind-action@v1.15.1
+        uses: helm/kind-action@1544676c07bb3570fcb70166beaa07c4528fd4aa # v1.15.1
 
       - name: Install the chart
         env:
@@ -167,12 +167,14 @@ jobs:
             exit 1
           fi
 
-      - name: Keep the chart as a workflow artifact (dry run)
-        if: steps.version.outputs.dry_run == 'true'
-        uses: actions/upload-artifact@v4
+      # In a dry run this is the only copy of the chart; for a release the attest
+      # job below takes the file from here (the same bytes as the release asset).
+      - name: Keep the chart as a workflow artifact
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: chart
           path: .cr-release-packages/*.tgz
+          overwrite: true  # a rerun of the failed job replaces the earlier upload
 
       - name: Attach the chart to the GitHub release
         if: steps.version.outputs.dry_run != 'true'
@@ -223,3 +225,27 @@ jobs:
           done
           echo "::error::${CHART_NAME} ${VERSION} did not appear in ${REPO_URL}index.yaml"
           exit 1
+
+  # Signed statement of which repository, commit and workflow built the chart.
+  # Verify a download with:
+  #   gh attestation verify belfry-operator-<version>.tgz --repo belfry-project/helm-charts --source-ref refs/tags/<version>
+  # A separate job, so that only this one gets the OIDC token (id-token), not
+  # the steps that run kind, download tools or push to gh-pages.
+  attest:
+    needs: release
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      id-token: write
+      attestations: write
+    steps:
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: chart
+          path: chart
+
+      - name: Attest build provenance
+        uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
+        with:
+          subject-path: chart/*.tgz
