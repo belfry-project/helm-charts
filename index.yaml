@@ -2,6 +2,21 @@ apiVersion: v1
 entries:
   belfry-operator:
   - apiVersion: v2
+    appVersion: 1.4.0
+    created: "2026-12-25T03:23:36.757472294Z"
+    description: Helm chart for the Belfry operator, which deploys and manages Belfry
+      on Kubernetes
+    digest: 6610ce90d4aff274fff91d079fbc672c09da87caed3c12a1fb864ebf8c413367
+    home: https://github.com/belfry-project
+    name: belfry-operator
+    sources:
+    - https://github.com/belfry-project/helm-charts
+    - https://github.com/belfry-project/belfry-operator
+    type: application
+    urls:
+    - https://github.com/belfry-project/helm-charts/releases/download/1.4.0/belfry-operator-1.4.0.tgz
+    version: 1.4.0
+  - apiVersion: v2
     appVersion: 1.4.0-rc.2
     created: "2026-12-25T01:22:58.878493515Z"
     description: Helm chart for the Belfry operator, which deploys and manages Belfry
@@ -286,4 +301,4 @@ entries:
     urls:
     - https://github.com/belfry-project/helm-charts/releases/download/1.0.0-rc.1/belfry-operator-1.0.0-rc.1.tgz
     version: 1.0.0-rc.1
-generated: "2026-12-25T01:22:58.878693659Z"
+generated: "2026-12-25T03:23:36.757595085Z"
