@@ -449,7 +449,8 @@ spec:
                   description: Whether or not to preload data upon instance creation
                   type: boolean
                 csrf_cookie_secure:
-                  description: Set csrf cookie secure mode for web
+                  default: auto
+                  description: Set csrf cookie secure mode for web (auto, true or false)
                   type: string
                 deployment_type:
                   description: Name of the deployment type
@@ -1077,7 +1078,8 @@ spec:
                     - nodeport
                   type: string
                 session_cookie_secure:
-                  description: Set session cookie secure mode for web
+                  default: auto
+                  description: Set session cookie secure mode for web (auto, true or false)
                   type: string
                 set_self_labels:
                   default: true
@@ -1941,6 +1943,10 @@ spec:
                   items:
                     type: string
                   type: array
+                web_automount_service_account_token:
+                  default: true
+                  description: Mount the token of the service account into the web pod. Set to false when no credential test needs the identity of the pod (Vault Kubernetes authentication)
+                  type: boolean
                 web_command:
                   items:
                     type: string
