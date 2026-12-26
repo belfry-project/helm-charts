@@ -140,6 +140,11 @@ spec:
                 backupPostgres:
                   description: Backup PostgreSQL data
                   type: boolean
+                backupWarnings:
+                  description: Things that did not stop the backup but are not in it, for example an image pull secret that does not exist
+                  items:
+                    type: string
+                  type: array
                 conditions:
                   description: The resulting conditions when a Service Telemetry is instantiated
                   items:

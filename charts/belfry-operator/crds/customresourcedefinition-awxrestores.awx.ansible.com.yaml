@@ -151,6 +151,9 @@ spec:
                         type: string
                     type: object
                   type: array
+                instanceIdle:
+                  description: Set when a failed restore left the instance idle, because the database may be half restored; says what to do
+                  type: string
                 restoreComplete:
                   description: Restore process complete
                   type: boolean

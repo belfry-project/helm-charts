@@ -2099,6 +2099,9 @@ spec:
                 version:
                   description: Version of the deployed instance
                   type: string
+                waitingForRestore:
+                  description: Set while the instance waits for an AWXRestore that is not complete; names it and says how to end the wait
+                  type: string
               type: object
               x-kubernetes-preserve-unknown-fields: true
           type: object
