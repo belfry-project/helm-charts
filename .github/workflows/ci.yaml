@@ -116,6 +116,9 @@ jobs:
           pip install pyyaml
           python tests/render_keep_policy.py
 
+      - name: Check that every value in a Secret comes out unchanged
+        run: python tests/render_secret_values.py
+
       - name: Create k8s Kind Cluster
         uses: helm/kind-action@ea822c7bf1874f08e5a491df991c228edffc3376 # v1.15.2
 

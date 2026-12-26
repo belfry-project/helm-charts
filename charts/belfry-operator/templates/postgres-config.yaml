@@ -7,14 +7,14 @@ metadata:
   {{- include "keep.annotations" $ | nindent 2 }}
 {{- with $.Values.AWX.postgres }}
 stringData:
-  host: {{ .host }}
-  port: {{ .port | quote }}
-  database: {{ .dbName }}
-  username: {{ .username }}
-  password: {{ .password }}
-  sslmode: {{ .sslmode }}
-  target_session_attrs: {{ .target_session_attrs | default "any" }}
-  type: {{ .type }}
+  host: {{ include "secret.text" (list "AWX.postgres.host" .host) | quote }}
+  port: {{ include "secret.value" .port }}
+  database: {{ include "secret.text" (list "AWX.postgres.dbName" .dbName) | quote }}
+  username: {{ include "secret.text" (list "AWX.postgres.username" .username) | quote }}
+  password: {{ include "secret.text" (list "AWX.postgres.password" .password) | quote }}
+  sslmode: {{ include "secret.value" .sslmode }}
+  target_session_attrs: {{ include "secret.value" (.target_session_attrs | default "any") }}
+  type: {{ include "secret.value" .type }}
 type: Opaque
 {{- end }}
 {{- end }}

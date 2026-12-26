@@ -75,14 +75,14 @@ Generate the name of the secret that contains the default control plane pull cre
 Generate the .dockerconfigjson file unencoded.
 */}}
 {{- define "dockerconfigjson.b64dec" }}
-  {{- print "{\"auths\":{" }}
+  {{- $auths := dict }}
   {{- range $index, $item := . }}
-    {{- if $index }}
-      {{- print "," }}
-    {{- end }}
-    {{- printf "\"%s\":{\"username\":\"%s\",\"password\":\"%s\",\"email\":\"%s\",\"auth\":\"%s\"}" (default "https://index.docker.io/v1/" $item.registry) $item.username $item.password (default "" $item.email) (printf "%s:%s" $item.username $item.password | b64enc) }}
+    {{- $user := include "secret.text" (list "customSecrets.cpPullCredentials.dockerconfig[].username" $item.username) }}
+    {{- $pass := include "secret.text" (list "customSecrets.cpPullCredentials.dockerconfig[].password" $item.password) }}
+    {{- $auth := printf "%s:%s" $user $pass | b64enc }}
+    {{- $_ := set $auths (default "https://index.docker.io/v1/" $item.registry) (dict "username" $user "password" $pass "email" (toString (default "" $item.email)) "auth" $auth) }}
   {{- end }}
-  {{- print "}}" }}
+  {{- dict "auths" $auths | toJson }}
 {{- end }}
 
 {{/*
