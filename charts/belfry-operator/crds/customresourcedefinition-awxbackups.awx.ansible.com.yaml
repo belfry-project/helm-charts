@@ -151,6 +151,9 @@ spec:
                     properties:
                       lastTransitionTime:
                         type: string
+                      message:
+                        description: Why the backup failed, for the Failure condition
+                        type: string
                       reason:
                         type: string
                       status:
