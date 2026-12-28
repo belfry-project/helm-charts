@@ -153,7 +153,7 @@ pycparser==3.12 ; implementation_name != 'PyPy'
     # via cffi
 pygments==2.21.0
     # via mkdocs-material
-pymdown-extensions==12.3
+pymdown-extensions==14.1
     # via
     #   markdown-exec
     #   mkdocs-ansible
