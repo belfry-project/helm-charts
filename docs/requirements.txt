@@ -138,7 +138,7 @@ pathspec==1.1.1
     #   mkdocs
     #   mkdocs-macros-plugin
     #   properdocs
-pillow==13.0.0
+pillow==13.1.0
     # via
     #   -r docs/requirements.in
     #   cairosvg
