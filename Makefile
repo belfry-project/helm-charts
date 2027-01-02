@@ -19,9 +19,9 @@ KUSTOMIZE_VERSION ?= v5.8.3
 # renovate: datasource=github-releases depName=patrickdappollonio/kubectl-slice
 KUBECTL_SLICE_VERSION ?= v1.4.2
 # renovate: datasource=github-releases depName=mikefarah/yq
-YQ_VERSION ?= v4.54.1
+YQ_VERSION ?= v4.55.1
 # renovate: datasource=github-releases depName=helm/helm
-HELM_VERSION ?= v4.3.1
+HELM_VERSION ?= v4.3.3
 # renovate: datasource=github-releases depName=helm/chart-releaser extractVersion=^v(?<version>.+)$
 CR_VERSION ?= 1.10.1
 
